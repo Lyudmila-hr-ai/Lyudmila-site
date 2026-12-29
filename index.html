@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Людмила - помогаю с кадрами, 1С и ИИ</title>
+<meta name="description" content="Людмила. Помогаю с кадровыми документами, 1С и автоматизацией на базе ИИ.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #111111;
+    --blue: #3d8fe0;
+    --red: #e5484d;
+    --yellow: #f8d24a;
+    --orange: #f07f35;
+    --soft: #c4c4c4;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: #fff;
+    font: 400 18px/1.5 Inter, "Segoe UI", Arial, sans-serif;
+    overflow-x: hidden;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px; }
+
+  main {
+    flex: 1;
+    width: min(1240px, 100% - 64px);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: 56px;
+    padding: 40px 0;
+  }
+
+  .intro { grid-area: 2 / 1; }
+  h1 {
+    font-size: clamp(56px, 8.4vw, 116px);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    margin-left: -0.05em;
+  }
+  .intro p { margin-top: 18px; font-size: clamp(20px, 2vw, 26px); line-height: 1.3; }
+
+  /* Поле с кольцами */
+  .field { grid-area: 1 / 2 / -1 / 2; position: relative; min-height: 600px; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .topics { grid-area: 3 / 1; margin-top: 44px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px 32px; }
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 4px 0;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--soft);
+  }
+  .tab::before {
+    content: "";
+    width: 24px;
+    height: 24px;
+    border: 4px solid var(--c);
+    border-radius: 50%;
+  }
+  .tab:hover, .tab[aria-pressed="true"] { color: #fff; }
+  .tab[aria-pressed="true"]::before { background: var(--c); }
+
+  /* Все тексты лежат в одной ячейке, поэтому страница не прыгает */
+  .panels { display: grid; margin-top: 24px; max-width: 500px; }
+  .panel { grid-area: 1 / 1; }
+  .js .panel:not(.on) { visibility: hidden; }
+  html:not(.js) .panel { grid-area: auto; margin-bottom: 28px; }
+  html:not(.js) .start { display: none; }
+  h2 { font-size: 28px; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
+  .panel ul { margin-top: 14px; padding-left: 1.1em; }
+  .panel li + li { margin-top: 6px; }
+  .start p { margin-top: 14px; }
+
+  footer { background: #232323; font-size: 16px; }
+  .footer-in {
+    width: min(1240px, 100% - 64px);
+    margin-inline: auto;
+    padding: 20px 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 40px;
+  }
+  .cta {
+    background: #fff;
+    color: var(--bg);
+    font-weight: 600;
+    text-decoration: none;
+    padding: 12px 22px;
+    border-radius: 6px;
+  }
+  .cta:hover { background: var(--yellow); }
+
+  @media (max-width: 860px) {
+    body { font-size: 17px; }
+    main, .footer-in { width: calc(100% - 40px); }
+    main { display: block; padding: 32px 0 40px; }
+    h1 { font-size: clamp(56px, 19vw, 116px); }
+    .field { min-height: 0; height: min(84vw, 460px); margin: 20px -20px 0; }
+    .topics { margin-top: 16px; }
+    .tabs { justify-content: space-between; gap: 4px 16px; }
+    .tab { font-size: 20px; gap: 9px; }
+    .tab::before { width: 20px; height: 20px; }
+    h2 { font-size: 25px; }
+  }
+</style>
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <h1>Людмила</h1>
+      <p>Помогаю с кадрами, 1С и ИИ</p>
+    </header>
+
+    <div class="field">
+      <canvas role="img" aria-label="Разноцветные кольца летают в беспорядке, а при выборе темы складываются в табель, счёты или робота"></canvas>
+    </div>
+
+    <section class="topics" aria-label="Чем помогаю">
+      <div class="tabs">
+        <button class="tab" style="--c:var(--red)" data-topic="hr" aria-pressed="false">Кадры</button>
+        <button class="tab" style="--c:var(--yellow)" data-topic="acc" aria-pressed="false">1С</button>
+        <button class="tab" style="--c:var(--blue)" data-topic="ai" aria-pressed="false">ИИ</button>
+      </div>
+      <div class="panels" aria-live="polite">
+        <div class="panel start on">
+          <h2>Пока здесь беспорядок</h2>
+          <p>Выберите тему, и всё встанет на свои места.</p>
+        </div>
+        <div class="panel" data-panel="hr">
+          <h2>Навожу порядок в кадровых документах</h2>
+          <ul>
+            <li>Приём, перевод, увольнение</li>
+            <li>Отпуска и табели</li>
+            <li>Приказы, договоры, личные дела</li>
+          </ul>
+        </div>
+        <div class="panel" data-panel="acc">
+          <h2>Помогаю разобраться с 1С</h2>
+          <ul>
+            <li>Кадровый учёт в программе</li>
+            <li>Документы по сотрудникам</li>
+            <li>Понятные объяснения, куда нажимать и зачем</li>
+          </ul>
+        </div>
+        <div class="panel" data-panel="ai">
+          <h2>Передаю рутину искусственному интеллекту</h2>
+          <ul>
+            <li>Telegram-боты, которые отвечают за вас</li>
+            <li>Автоматизация процессов в n8n</li>
+            <li>Видео с ИИ-аватарами</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-in">
+      <p>© 2026 Людмила</p>
+      <a class="cta" href="https://www.youtube.com/@Lyudmila_hr_ai" target="_blank" rel="noopener">Смотреть мой YouTube-канал</a>
+    </div>
+  </footer>
+
+<script>
+(() => {
+  const canvas = document.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const BLUE = [61, 143, 224], RED = [229, 72, 77], YELLOW = [248, 210, 74],
+        ORANGE = [240, 127, 53], WHITE = [255, 255, 255];
+  const PALETTE = [BLUE, BLUE, RED, RED, YELLOW, YELLOW, ORANGE, WHITE];
+
+  // Каждая фигура - эллипс: x, y, радиусы rx и ry, поворот a, толщина w, цвет c.
+  // Если ry = 0, эллипс превращается в чёрточку.
+  const ring = (x, y, r, c, w = .012) => ({ x, y, rx: r, ry: r, a: 0, w, c });
+  const line = (x, y, len, a, c, w = .014) => ({ x, y, rx: len / 2, ry: 0, a, w, c });
+
+  // Кадры: табель - 7 дней, выходные синие, одна неделя отпуска красная
+  function timesheet() {
+    const out = [], step = .25;
+    for (let d = 0; d < 7; d++) out.push(line((d - 3) * step, -.8, .13, 0, d > 4 ? BLUE : WHITE));
+    for (let w = 0; w < 6; w++) for (let d = 0; d < 7; d++) {
+      const x = (d - 3) * step, y = -.57 + w * step;
+      const c = w === 3 ? RED : d > 4 ? BLUE : YELLOW;
+      out.push(ring(x, y, .092, c, .016));
+      if (w === 3) out.push(ring(x, y, .045, c, .016));
+    }
+    return out;
+  }
+
+  // 1С: счёты - спицы и косточки, часть сдвинута вправо
+  function abacus() {
+    const out = [], moved = [3, 6, 2, 5, 0, 7, 4];
+    out.push(line(-.86, 0, 1.72, Math.PI / 2, ORANGE, .03), line(.86, 0, 1.72, Math.PI / 2, ORANGE, .03));
+    moved.forEach((m, row) => {
+      const y = (row - 3) * .235;
+      out.push(line(0, y, 1.68, 0, WHITE, .006));
+      for (let i = 0; i < 10; i++) {
+        const right = i >= 10 - m;
+        const x = right ? .77 - (9 - i) * .115 : -.77 + i * .115;
+        out.push({ x, y, rx: .043, ry: .09, a: 0, w: .016, c: i === 4 || i === 5 ? BLUE : YELLOW });
+      }
+    });
+    return out;
+  }
+
+  // ИИ: робот
+  function robot() {
+    const out = [], hw = .66, hh = .5, cy = .12, n = 44;
+    // контур головы: кольца на равном расстоянии вдоль скруглённого прямоугольника
+    const R = .26, sx = 2 * (hw - R), sy = 2 * (hh - R), q = Math.PI / 2 * R;
+    const total = 2 * (sx + sy) + 4 * q;
+    for (let i = 0; i < n; i++) {
+      let d = i / n * total, side = 0;
+      while (d >= (side % 2 ? sy : sx) + q) { d -= (side % 2 ? sy : sx) + q; side++; }
+      const len = side % 2 ? sy : sx, u = side % 2 ? hh : hw, v = side % 2 ? hw : hh;
+      let x, y;                               // верхняя сторона, потом поворот на свою
+      if (d < len) { x = -u + R + d; y = -v; }
+      else { const t = (d - len) / R; x = u - R + Math.sin(t) * R; y = -v + R - Math.cos(t) * R; }
+      for (let k = 0; k < side; k++) [x, y] = [-y, x];
+      out.push(ring(x, cy + y, .042, BLUE, .014));
+    }
+    for (const s of [-1, 1]) {
+      out.push(ring(s * .27, .03, .15, WHITE, .02), ring(s * .27, .03, .085, YELLOW, .02), ring(s * .27, .03, .03, YELLOW, .02));
+      out.push(line(s * .84, .12, .3, Math.PI / 2, ORANGE, .03));
+    }
+    for (let i = -3; i <= 3; i++) out.push(line(i * .075, .41 - i * i * .011, .055, -i * .16, RED, .022));
+    out.push(line(0, -.55, .2, Math.PI / 2, WHITE, .02), ring(0, -.74, .08, RED, .022), ring(0, -.74, .035, RED, .02));
+    return out;
+  }
+
+  const shapes = { hr: timesheet(), acc: abacus(), ai: robot() };
+  const COUNT = Math.max(...Object.values(shapes).map(s => s.length));
+
+  let seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  const items = Array.from({ length: COUNT }, (_, i) => {
+    const dash = i % 5 === 0;
+    const big = rnd() ** 2.6;
+    return {
+      dash, bx: rnd() * 2 - 1, by: rnd() * 2 - 1,
+      r: dash ? .03 + rnd() * .07 : .025 + big * .24,
+      w: .005 + rnd() * .013,
+      c: PALETTE[Math.floor(rnd() * PALETTE.length)],
+      p1: rnd() * 6.28, p2: rnd() * 6.28, p3: rnd() * 6.28, a0: rnd() * 6.28,
+      s: .25 + rnd() * .5, spin: (rnd() - .5) * .5, rate: 2.6 + rnd() * 3.4, cur: null
+    };
+  });
+
+  let W = 0, H = 0, unit = 0, topic = null, time = 0, last = 0, frame = 0, visible = true;
+
+  function goal(p, i) {
+    const shape = topic && shapes[topic];
+    if (shape) {
+      if (shape[i]) return shape[i];
+      const t = shape[i % shape.length];    // лишние фигуры прячутся под чужими
+      return { ...t, w: t.w * .5 };
+    }
+    const kx = W / 2 / unit - p.r - .12, ky = H / 2 / unit - p.r - .12; // чтобы не резались краем
+    return {
+      x: p.bx * kx + Math.sin(time * p.s + p.p1) * .1,
+      y: p.by * ky + Math.cos(time * p.s * .8 + p.p2) * .1,
+      rx: p.r,
+      ry: p.dash ? 0 : p.r * Math.abs(Math.cos(time * p.s * .9 + p.p3)),
+      a: p.a0 + time * p.spin, w: p.w, c: p.c
+    };
+  }
+
+  function step(dt) {
+    items.forEach((p, i) => {
+      const g = goal(p, i);
+      if (!p.cur || dt === Infinity) { p.cur = { ...g, c: [...g.c] }; return; }
+      const k = 1 - Math.exp(-dt * p.rate), q = p.cur;
+      for (const key of ['x', 'y', 'rx', 'ry', 'w']) q[key] += (g[key] - q[key]) * k;
+      // эллипс симметричен, поэтому поворачиваем по короткому пути
+      let da = (g.a - q.a) % Math.PI;
+      if (da > Math.PI / 2) da -= Math.PI;
+      if (da < -Math.PI / 2) da += Math.PI;
+      q.a += da * k;
+      for (let n = 0; n < 3; n++) q.c[n] += (g.c[n] - q.c[n]) * k;
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineCap = 'round';
+    for (const { cur: q } of items) {
+      const x = W / 2 + q.x * unit, y = H / 2 + q.y * unit;
+      const rx = Math.max(q.rx * unit, 0), ry = Math.max(q.ry * unit, 0);
+      ctx.strokeStyle = `rgb(${q.c.map(Math.round).join(',')})`;
+      ctx.lineWidth = Math.max(q.w * unit, 1);
+      ctx.beginPath();
+      if (ry < .6) {
+        const dx = Math.cos(q.a) * rx, dy = Math.sin(q.a) * rx;
+        ctx.moveTo(x - dx, y - dy); ctx.lineTo(x + dx, y + dy);
+      } else ctx.ellipse(x, y, rx, ry, q.a, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  function tick(now) {
+    const dt = Math.min((now - last) / 1000, .05);
+    last = now; time += dt;
+    step(dt); draw();
+    frame = requestAnimationFrame(tick);
+  }
+
+  function run() {
+    cancelAnimationFrame(frame);
+    if (calm.matches) { step(Infinity); draw(); return; }
+    if (visible) { last = performance.now(); frame = requestAnimationFrame(tick); }
+  }
+
+  function resize() {
+    const box = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    W = box.width; H = box.height; unit = Math.min(W, H) / 2 * .96;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!items[0].cur || calm.matches) step(Infinity);
+    draw();
+  }
+
+  const tabs = [...document.querySelectorAll('.tab')];
+  tabs.forEach(tab => tab.addEventListener('click', () => {
+    topic = topic === tab.dataset.topic ? null : tab.dataset.topic; // повторный щелчок - снова беспорядок
+    tabs.forEach(t => t.setAttribute('aria-pressed', t.dataset.topic === topic));
+    document.querySelectorAll('.panel').forEach(p =>
+      p.classList.toggle('on', (p.dataset.panel || null) === topic));
+    if (calm.matches) run();
+  }));
+
+  new ResizeObserver(resize).observe(canvas);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(canvas);
+  calm.addEventListener('change', run);
+  resize();
+  run();
+})();
+</script>
+</body>
+</html>
