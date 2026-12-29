@@ -109,6 +109,34 @@
   }
   .cta:hover { background: var(--yellow); }
 
+  /* Свечение кнопок */
+  .tab, .cta { position: relative; }
+  .tab { transition: color .25s, text-shadow .25s; }
+  .tab::before { transition: box-shadow .25s; }
+  .cta { --c: var(--yellow); transition: background .25s, box-shadow .25s; }
+  .tab:hover, .tab:focus-visible, .tab[aria-pressed="true"] { text-shadow: 0 0 18px var(--c); }
+  .tab:hover::before, .tab:focus-visible::before, .tab[aria-pressed="true"]::before {
+    box-shadow: 0 0 10px 2px var(--c), 0 0 28px 6px var(--c);
+  }
+  .cta:hover, .cta:focus-visible { box-shadow: 0 0 14px 2px var(--c), 0 0 44px 8px rgb(248 210 74 / .5); }
+
+  /* Волна от места нажатия */
+  .wave {
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    margin: -90px 0 0 -90px;
+    border: 3px solid var(--c);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: wave .8s ease-out both;
+  }
+  .wave + .wave { animation-delay: .16s; }
+  @keyframes wave {
+    from { transform: scale(0); opacity: 1; }
+    to { transform: scale(1); opacity: 0; }
+  }
+
   @media (max-width: 860px) {
     body { font-size: 17px; }
     main, .footer-in { width: calc(100% - 40px); }
@@ -350,6 +378,29 @@
       p.classList.toggle('on', (p.dataset.panel || null) === topic));
     if (calm.matches) run();
   }));
+
+  // Волна: два круга расходятся от места нажатия
+  function wave(btn, x, y) {
+    if (calm.matches) return;
+    for (let i = 0; i < 2; i++) {
+      const ringEl = document.createElement('span');
+      ringEl.className = 'wave';
+      ringEl.setAttribute('aria-hidden', 'true');
+      ringEl.style.left = x + 'px';
+      ringEl.style.top = y + 'px';
+      ringEl.addEventListener('animationend', () => ringEl.remove());
+      btn.append(ringEl);
+    }
+  }
+  document.querySelectorAll('.tab, .cta').forEach(btn => {
+    btn.addEventListener('pointerdown', e => {
+      const box = btn.getBoundingClientRect();
+      wave(btn, e.clientX - box.left, e.clientY - box.top);
+    });
+    btn.addEventListener('click', e => {      // нажатие с клавиатуры - волна из центра
+      if (e.detail === 0) wave(btn, btn.offsetWidth / 2, btn.offsetHeight / 2);
+    });
+  });
 
   new ResizeObserver(resize).observe(canvas);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(canvas);
